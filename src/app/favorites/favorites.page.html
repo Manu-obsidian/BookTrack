@@ -27,7 +27,7 @@
     @if (favorites.length > 0) {
       <section class="favorite-list">
 
-        @for (book of favorites; track book.cover_i ?? book.title) {
+        @for (book of favorites; track book.key) {
           <article
             class="favorite-card"
             appBookCard
@@ -40,9 +40,9 @@
                 class="book-cover">
             } @else {
               <img
-  src="assets/images/capa-indisponivel.png"
-  alt="Imagem não encontrada"
-  class="book-cover-placeholder">
+                src="assets/images/capa-indisponivel.png"
+                alt="Imagem não encontrada"
+                class="book-cover-placeholder">
             }
 
             <div class="book-info">
@@ -71,7 +71,7 @@
       </section>
     } @else {
       <section class="empty-state">
-        <div class="empty-icon">❤️</div>
+        <div class="empty-icon">♡</div>
         <h3>Sua coleção está esperando por você</h3>
         <p>
           Você ainda não adicionou nenhum livro aos favoritos.
