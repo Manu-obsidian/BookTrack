@@ -19,7 +19,7 @@ export const routes: Routes = [
     loadComponent: () => import('./favorites/favorites.page').then((m) => m.FavoritesPage),
   },
   {
-    path: 'details',
-    loadComponent: () => import('./details/details.page').then((m) => m.DetailsPage),
+  path: 'details/:id',
+  loadComponent: () => import('./details/details.page').then((m) => m.DetailsPage),
   },
 ];

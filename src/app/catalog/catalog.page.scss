@@ -103,3 +103,13 @@ ion-content {
   line-height: 1.6;
   margin: 0;
 }
+
+.book-cover,
+.book-cover-placeholder {
+  width: 180px;
+  height: 275px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: block;
+}

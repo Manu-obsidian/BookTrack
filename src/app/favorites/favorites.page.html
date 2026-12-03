@@ -20,19 +20,65 @@
     <section class="favorites-heading">
       <div>
         <p class="eyebrow">MINHA BIBLIOTECA</p>
-        <h2>Meus favoritos <span>♡</span></h2>
+        <h2>Meus favoritos ♡</h2>
       </div>
     </section>
 
-    <section class="empty-state">
-      <div class="empty-icon">❤️</div>
-      <h3>Sua coleção está esperando por você</h3>
-      <p>
-        Você ainda não adicionou nenhum livro aos favoritos.
-        Explore o catálogo e guarde suas histórias preferidas!
-      </p>
-    </section>
+    @if (favorites.length > 0) {
+      <section class="favorite-list">
+
+        @for (book of favorites; track book.cover_i ?? book.title) {
+          <article
+            class="favorite-card"
+            appBookCard
+            [appFavoriteHighlight]="true">
+
+            @if (cover(book.cover_i); as coverUrl) {
+              <img
+                [src]="coverUrl"
+                [alt]="'Capa de ' + book.title"
+                class="book-cover">
+            } @else {
+              <img
+  src="assets/images/capa-indisponivel.png"
+  alt="Imagem não encontrada"
+  class="book-cover-placeholder">
+            }
+
+            <div class="book-info">
+              <h3>{{ book.title }}</h3>
+
+              <p>
+                {{ book.author_name?.join(', ') || 'Autor desconhecido' }}
+              </p>
+
+              @if (book.first_publish_year) {
+                <small>{{ book.first_publish_year }}</small>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="favorite-button"
+              aria-label="Remover dos favoritos"
+              (click)="removeFavorite(book)">
+              ❤️
+            </button>
+
+          </article>
+        }
+
+      </section>
+    } @else {
+      <section class="empty-state">
+        <div class="empty-icon">❤️</div>
+        <h3>Sua coleção está esperando por você</h3>
+        <p>
+          Você ainda não adicionou nenhum livro aos favoritos.
+          Explore o catálogo e guarde suas histórias preferidas!
+        </p>
+      </section>
+    }
 
   </main>
 </ion-content>
-

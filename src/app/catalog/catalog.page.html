@@ -16,6 +16,8 @@
 
     <section class="search-section">
       <ion-searchbar
+        [(ngModel)]="searchTerm"
+        (ionChange)="search()"
         placeholder="Buscar por título ou autor..."
         animated="true"
         class="book-search">
@@ -29,14 +31,75 @@
       </div>
     </section>
 
-    <section class="empty-state">
-      <div class="empty-icon">📚</div>
-      <h3>Sua próxima história está aqui</h3>
-      <p>
-        Pesquise por um livro ou autor para
-        começar a explorar nosso catálogo.
-      </p>
-    </section>
+    @if (loading) {
+      <p class="catalog-message">Buscando livros...</p>
+    }
+
+    @if (!loading && books.length > 0) {
+      <section class="book-list">
+
+        @for (book of books; track book.cover_i ?? book.title) {
+          <article
+            class="book-card"
+            appBookCard
+            [appFavoriteHighlight]="isFavorite(book)">
+
+            @if (cover(book.cover_i); as coverUrl) {
+              <img
+                [src]="coverUrl"
+                [alt]="'Capa de ' + book.title"
+                class="book-cover">
+            } @else {
+              <img
+               src="assets/images/capa-indisponivel.png"
+               alt="Imagem não encontrada"
+              class="book-cover-placeholder">
+              }
+
+            <div class="book-info">
+              <h3>{{ book.title }}</h3>
+
+              <p>
+                {{ book.author_name?.join(', ') || 'Autor desconhecido' }}
+              </p>
+
+              @if (book.first_publish_year) {
+                <small>{{ book.first_publish_year }}</small>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="favorite-button"
+              (click)="toggleFavorite(book)">
+              {{ isFavorite(book) ? '❤️' : '♡' }}
+            </button>
+
+          </article>
+        }
+
+      </section>
+    }
+
+    @if (!loading && hasSearched && books.length === 0) {
+      <section class="empty-state">
+        <div class="empty-icon">📚</div>
+        <h3>Nenhum livro encontrado</h3>
+        <p>Tente pesquisar por outro título ou autor.</p>
+      </section>
+    }
+
+    @if (!loading && !hasSearched) {
+      <section class="empty-state">
+        <div class="empty-icon">📚</div>
+        <h3>Sua próxima história está aqui</h3>
+        <p>
+          Pesquise por um livro ou autor para
+          começar a explorar nosso catálogo.
+        </p>
+      </section>
+    }
 
   </main>
 </ion-content>
+
