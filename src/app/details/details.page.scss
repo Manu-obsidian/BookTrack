@@ -104,6 +104,7 @@ ion-content {
   color: #806B59;
   font-size: 14px;
   line-height: 1.7;
+  white-space: pre-line;
 }
 
 .info-item {
@@ -140,4 +141,22 @@ ion-content {
 .favorite-button:hover {
   background: #A47755;
   transform: translateY(-2px);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #674832;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+img.book-cover {
+  object-fit: contain;
+}
+
+.book-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

@@ -1,4 +1,5 @@
 
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -23,6 +24,7 @@ import { FavoriteHighlightDirective } from '../directives/favorite-highlight.dir
   ],
 })
 export class CatalogPage {
+  private router = inject(Router);
   private openLibrary = inject(OpenLibraryService);
   private favoritesService = inject(FavoritesService);
 
@@ -30,38 +32,57 @@ export class CatalogPage {
   books: OpenLibraryDoc[] = [];
   loading = false;
   hasSearched = false;
+  searchError = false;
+  private searchVersion = 0;
 
-  // Busca livros na API
   search(): void {
     const term = this.searchTerm.trim();
-    if (!term) return;
+    const version = ++this.searchVersion;
+
+    this.searchError = false;
+
+    if (!term) {
+      this.books = [];
+      this.loading = false;
+      this.hasSearched = false;
+      return;
+    }
 
     this.loading = true;
     this.hasSearched = true;
 
     this.openLibrary.searchBooks(term).subscribe({
       next: (res) => {
+        if (version !== this.searchVersion) return;
+
         this.books = res.docs.slice(0, 20);
         this.loading = false;
       },
       error: () => {
+        if (version !== this.searchVersion) return;
+
+        this.searchError = true;
         this.books = [];
         this.loading = false;
       },
     });
   }
 
-  // Retorna o endereço da capa do livro
+  openDetails(book: OpenLibraryDoc): void {
+    void this.router.navigate(
+      ['/details', book.key.split('/').pop()],
+      { state: { book } }
+    );
+  }
+
   cover(coverId?: number): string | null {
     return this.openLibrary.getCoverUrl(coverId, 'M');
   }
 
-  // Verifica se o livro está nos favoritos
   isFavorite(book: OpenLibraryDoc): boolean {
     return this.favoritesService.isFavorite(book);
   }
 
-  // Adiciona ou remove um livro dos favoritos
   toggleFavorite(book: OpenLibraryDoc): void {
     if (this.isFavorite(book)) {
       this.favoritesService.removeFavorite(book);

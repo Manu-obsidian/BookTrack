@@ -1,10 +1,19 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 
 import { FavoritesService } from '../services/favorites.service';
-import { OpenLibraryService, type OpenLibraryDoc } from '../services/open-library';
+import {
+  OpenLibraryService,
+  type OpenLibraryDoc,
+} from '../services/open-library';
 
 import { BookCardDirective } from '../directives/book-card.directive';
 import { FavoriteHighlightDirective } from '../directives/favorite-highlight.directive';
@@ -23,11 +32,25 @@ import { FavoriteHighlightDirective } from '../directives/favorite-highlight.dir
     FavoriteHighlightDirective,
   ],
 })
-export class FavoritesPage {
+export class FavoritesPage implements OnInit, OnDestroy {
   private favoritesService = inject(FavoritesService);
   private openLibrary = inject(OpenLibraryService);
 
-  favorites: OpenLibraryDoc[] = [];
+  favorites: OpenLibraryDoc[] = this.favoritesService.getFavorites();
+
+  private favoritesSubscription?: Subscription;
+
+  ngOnInit(): void {
+    this.favoritesSubscription = this.favoritesService.favorites$.subscribe(
+      (favorites) => {
+        this.favorites = favorites;
+      }
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.favoritesSubscription?.unsubscribe();
+  }
 
   // Atualiza os favoritos sempre que a página é aberta
   ionViewWillEnter(): void {
@@ -42,7 +65,6 @@ export class FavoritesPage {
   // Remove um livro dos favoritos
   removeFavorite(book: OpenLibraryDoc): void {
     this.favoritesService.removeFavorite(book);
-    this.loadFavorites();
   }
 
   // Recupera a capa do livro
@@ -50,4 +72,3 @@ export class FavoritesPage {
     return this.openLibrary.getCoverUrl(coverId, 'M');
   }
 }
-

@@ -9,6 +9,7 @@ export interface OpenLibraryDoc {
   author_name?: string[];
   first_publish_year?: number;
   cover_i?: number;
+  publisher?: string[];
 }
 
 export interface OpenLibrarySearchResponse {
@@ -19,7 +20,13 @@ export interface OpenLibraryWork {
   title: string;
   description?: string | { value: string };
   subjects?: string[];
+  covers?: number[];
+  authors?: { author: { key: string } }[];
   first_publish_date?: string;
+}
+
+export interface OpenLibraryAuthor {
+  name: string;
 }
 
 @Injectable({
@@ -34,7 +41,10 @@ export class OpenLibraryService {
     const params = new HttpParams()
       .set('q', query)
       .set('limit', '20')
-      .set('fields', 'key,title,author_name,first_publish_year,cover_i');
+      .set(
+        'fields',
+        'key,title,author_name,first_publish_year,cover_i,publisher'
+      );
 
     return this.http.get<OpenLibrarySearchResponse>(
       `${this.baseUrl}/search.json`,
@@ -45,6 +55,13 @@ export class OpenLibraryService {
   // Busca os detalhes de uma obra específica
   getBookDetails(key: string): Observable<OpenLibraryWork> {
     return this.http.get<OpenLibraryWork>(
+      `${this.baseUrl}${key}.json`
+    );
+  }
+
+  // Busca informações de um autor
+  getAuthor(key: string): Observable<OpenLibraryAuthor> {
+    return this.http.get<OpenLibraryAuthor>(
       `${this.baseUrl}${key}.json`
     );
   }

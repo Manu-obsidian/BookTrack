@@ -113,3 +113,14 @@ ion-content {
   flex-shrink: 0;
   display: block;
 }
+
+.details-link {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  border: 0;
+}
