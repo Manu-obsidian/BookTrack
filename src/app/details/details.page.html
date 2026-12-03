@@ -1,3 +1,4 @@
+
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Detalhes do livro</ion-title>
@@ -7,50 +8,88 @@
 <ion-content [fullscreen]="true">
   <main class="details-container">
 
-    <section class="book-presentation">
-      <div class="book-cover">
-        <span>📖</span>
-        <small>CAPA DO LIVRO</small>
-      </div>
+    <a routerLink="/catalog" class="back-link">
+      ← Voltar ao catálogo
+    </a>
 
-      <div class="book-info">
-        <p class="eyebrow">DETALHES DA OBRA</p>
-        <h1>{{ book.title }}</h1>
+    @if (loading) {
+      <p role="status">Carregando detalhes...</p>
+    }
 
-        <!-- pipe personalizada: authors -->
-        <p class="book-author">{{ book.authors | authors }}</p>
+    @if (error) {
+      <p role="alert">
+        Não foi possível carregar os detalhes.
+        <button type="button" (click)="load()">
+          Tentar novamente
+        </button>
+      </p>
+    }
 
-        <div class="book-category">
-          <!-- pipe builtin: titlecase -->
-          {{ (book.category | titlecase) || 'Sem categoria' }}
+    @if (book; as item) {
+      <section class="book-presentation">
+        <img
+          class="book-cover"
+          [src]="cover()"
+          [alt]="'Capa de ' + item.title">
+
+        <div class="book-info">
+          <p class="eyebrow">DETALHES DA OBRA</p>
+          <h1>{{ item.title }}</h1>
+
+          <p class="book-author">
+            {{ item.author_name | authors }}
+          </p>
+
+          <div class="book-category">
+            {{ (category | titlecase) || 'Sem categoria' }}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="book-description">
-      <h2>Sobre o livro</h2>
-      <!-- pipe personalizada: truncate -->
-      <p>{{ book.description | truncate: 180 }}</p>
-    </section>
+      <section class="book-description">
+        <h2>Sobre o livro</h2>
 
-    <section class="book-publication">
-      <h2>Informações</h2>
+        <p>
+          {{ expanded ? description : (description | truncate: 180) }}
+        </p>
 
-      <div class="info-item">
-        <span>Editora</span>
-        <strong>{{ book.publisher || 'Não informada' }}</strong>
-      </div>
+        @if (description.length > 180) {
+          <button
+            type="button"
+            class="back-link"
+            (click)="expanded = !expanded">
+            {{ expanded ? 'Ler menos' : 'Ler mais' }}
+          </button>
+        }
+      </section>
 
-      <div class="info-item">
-        <span>Ano de publicação</span>
-        <!-- pipe builtin: date -->
-        <strong>{{ book.publishedDate ? (book.publishedDate | date: 'yyyy') : 'Não informado' }}</strong>
-      </div>
-    </section>
+      <section class="book-publication">
+        <h2>Informações</h2>
 
-    <button class="favorite-button" type="button">
-      ❤️ Adicionar aos favoritos
-    </button>
+        <div class="info-item">
+          <span>Editora</span>
+          <strong>{{ item.publisher?.[0] || 'Não informada' }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Ano de publicação</span>
+          <strong>
+            {{ item.first_publish_year
+              ? (item.first_publish_year.toString() + '-01-01' | date: 'yyyy')
+              : 'Não informado' }}
+          </strong>
+        </div>
+      </section>
+
+      <button
+        class="favorite-button"
+        type="button"
+        (click)="toggleFavorite()">
+        {{ isFavorite()
+          ? '❤️ Remover dos favoritos'
+          : '♡ Adicionar aos favoritos' }}
+      </button>
+    }
 
   </main>
 </ion-content>

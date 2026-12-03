@@ -1,13 +1,6 @@
-/**
- * Serviço responsável pelo gerenciamento dos livros favoritos.
- * Utiliza o localStorage para salvar e recuperar os livros,
- * mantendo os favoritos mesmo após fechar o aplicativo.
- *
- * Atende ao requisito 4: segundo serviço do projeto,
- * com funcionalidade diferente do serviço HTTP 👍
- */
 
 import { Injectable } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { OpenLibraryDoc } from './open-library';
 
 @Injectable({
@@ -16,8 +9,41 @@ import { OpenLibraryDoc } from './open-library';
 export class FavoritesService {
   private readonly storageKey = 'booktrack-favorites';
 
-  // Recupera os favoritos armazenados :]
+  private favoritesSubject = new BehaviorSubject<OpenLibraryDoc[]>(
+    this.readStorage()
+  );
+
+  favorites$ = this.favoritesSubject.asObservable();
+
   getFavorites(): OpenLibraryDoc[] {
+    return this.favoritesSubject.value;
+  }
+
+  addFavorite(book: OpenLibraryDoc): void {
+    const favorites = this.getFavorites();
+
+    if (favorites.some(favorite => this.isSameBook(favorite, book))) {
+      return;
+    }
+
+    this.saveFavorites([...favorites, book]);
+  }
+
+  removeFavorite(book: OpenLibraryDoc): void {
+    const favorites = this.getFavorites().filter(
+      favorite => !this.isSameBook(favorite, book)
+    );
+
+    this.saveFavorites(favorites);
+  }
+
+  isFavorite(book: OpenLibraryDoc): boolean {
+    return this.getFavorites().some(
+      favorite => this.isSameBook(favorite, book)
+    );
+  }
+
+  private readStorage(): OpenLibraryDoc[] {
     const stored = localStorage.getItem(this.storageKey);
 
     if (!stored) return [];
@@ -29,40 +55,11 @@ export class FavoritesService {
     }
   }
 
-  // Adiciona um livro aos favoritos (+)
-  addFavorite(book: OpenLibraryDoc): void {
-    const favorites = this.getFavorites();
-
-    if (favorites.some(favorite => this.isSameBook(favorite, book))) {
-      return;
-    }
-
-    favorites.push(book);
-    this.saveFavorites(favorites);
-  }
-
-  // Remove um livro dos favoritos (-)
-  removeFavorite(book: OpenLibraryDoc): void {
-    const favorites = this.getFavorites().filter(
-      favorite => !this.isSameBook(favorite, book)
-    );
-
-    this.saveFavorites(favorites);
-  }
-
-  // Verifica se um livro já está favoritado <3
-  isFavorite(book: OpenLibraryDoc): boolean {
-    return this.getFavorites().some(
-      favorite => this.isSameBook(favorite, book)
-    );
-  }
-
-  // Salva a lista no localStorage
   private saveFavorites(favorites: OpenLibraryDoc[]): void {
     localStorage.setItem(this.storageKey, JSON.stringify(favorites));
+    this.favoritesSubject.next(favorites);
   }
 
-  // Compara os livros para evitar duplicações
   private isSameBook(a: OpenLibraryDoc, b: OpenLibraryDoc): boolean {
     return (
       a.title === b.title &&

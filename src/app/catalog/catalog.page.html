@@ -17,7 +17,8 @@
     <section class="search-section">
       <ion-searchbar
         [(ngModel)]="searchTerm"
-        (ionChange)="search()"
+        (ionInput)="search()"
+        [debounce]="450"
         placeholder="Buscar por título ou autor..."
         animated="true"
         class="book-search">
@@ -35,10 +36,18 @@
       <p class="catalog-message">Buscando livros...</p>
     }
 
-    @if (!loading && books.length > 0) {
+    @if (searchError && !loading) {
+      <section class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <h3>Não foi possível carregar os livros</h3>
+        <p>Verifique sua conexão e tente novamente.</p>
+      </section>
+    }
+
+    @if (!loading && !searchError && books.length > 0) {
       <section class="book-list">
 
-        @for (book of books; track book.cover_i ?? book.title) {
+        @for (book of books; track book.key) {
           <article
             class="book-card"
             appBookCard
@@ -51,13 +60,20 @@
                 class="book-cover">
             } @else {
               <img
-               src="assets/images/capa-indisponivel.png"
-               alt="Imagem não encontrada"
-              class="book-cover-placeholder">
-              }
+                src="assets/images/capa-indisponivel.png"
+                alt="Imagem não encontrada"
+                class="book-cover-placeholder">
+            }
 
             <div class="book-info">
-              <h3>{{ book.title }}</h3>
+              <h3>
+               <button
+                type="button"
+                class="details-link"
+               (click)="openDetails(book)">
+               {{ book.title }}
+               </button>
+              </h3>
 
               <p>
                 {{ book.author_name?.join(', ') || 'Autor desconhecido' }}
@@ -81,7 +97,7 @@
       </section>
     }
 
-    @if (!loading && hasSearched && books.length === 0) {
+    @if (!loading && !searchError && hasSearched && books.length === 0) {
       <section class="empty-state">
         <div class="empty-icon">📚</div>
         <h3>Nenhum livro encontrado</h3>
@@ -102,4 +118,3 @@
 
   </main>
 </ion-content>
-
